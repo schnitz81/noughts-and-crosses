@@ -139,9 +139,9 @@ MainWindow::MainWindow(QWidget *parent)
     centerView();
     updateTitle();
     updateMenuStates();
-
-    // Start a game automatically so the user can play immediately.
-    newGame();
+    // No game is started automatically: the player picks skill level and
+    // other options first, then starts via Game -> New (F2).
+    updateStatus("Choose your options, then start a new game (Game -> New, F2)");
 }
 
 MainWindow::~MainWindow()
