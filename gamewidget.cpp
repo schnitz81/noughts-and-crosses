@@ -71,12 +71,12 @@ int GameWidget::boardMargin() const
 
 int GameWidget::cellPixelX(int x) const
 {
-    return boardMargin() + (x - m_game->m_rectBoardLeft) * m_game->m_sGridSize;
+    return boardOffset().x() + boardMargin() + (x - m_game->m_rectBoardLeft) * m_game->m_sGridSize;
 }
 
 int GameWidget::cellPixelY(int y) const
 {
-    return boardMargin() + (y - m_game->m_rectBoardTop) * m_game->m_sGridSize;
+    return boardOffset().y() + boardMargin() + (y - m_game->m_rectBoardTop) * m_game->m_sGridSize;
 }
 
 QRect GameWidget::cellRect(int x, int y) const
@@ -153,15 +153,12 @@ void GameWidget::paintEvent(QPaintEvent * /*event*/)
     p.drawLine(bevel.right(), bevel.top(), bevel.right(), bevel.bottom());
     p.drawLine(bevel.right(), bevel.top(), bevel.right(), bevel.bottom());
 
-    // Shift the origin so the board is centered in the widget.
-    p.translate(off.x(), off.y());
-
-    // Grid lines + cells.
-    drawGrid(p);
+    // Grid lines + cells (drawn at offset-corrected positions).
+    drawGrid(p, off);
     drawPieces(p);
 }
 
-void GameWidget::drawGrid(QPainter &p)
+void GameWidget::drawGrid(QPainter &p, const QPoint &offset)
 {
     int g = m_game->m_sGridSize;
     int lw = m_game->m_sGridLineWidth;
@@ -171,19 +168,21 @@ void GameWidget::drawGrid(QPainter &p)
     int boardW = m_game->boardCellCount().width() * g;
     int boardH = m_game->boardCellCount().height() * g;
     int margin = boardMargin();
-    int left = margin;
-    int top = margin;
-    int right = margin + boardW + 1;
-    int bottom = margin + boardH + 1;
+    int ox = offset.x();
+    int oy = offset.y();
+    int left = ox + margin;
+    int top = oy + margin;
+    int right = ox + margin + boardW + 1;
+    int bottom = oy + margin + boardH + 1;
 
     // Vertical lines.
     for (int x = m_game->m_rectBoardLeft; x <= m_game->m_rectBoardRight + 1; x++) {
-        int px = boardMargin() + (x - m_game->m_rectBoardLeft) * g;
+        int px = ox + boardMargin() + (x - m_game->m_rectBoardLeft) * g;
         p.drawLine(px, top, px, bottom - 1);
     }
     // Horizontal lines.
     for (int y = m_game->m_rectBoardTop; y <= m_game->m_rectBoardBottom + 1; y++) {
-        int py = boardMargin() + (y - m_game->m_rectBoardTop) * g;
+        int py = oy + boardMargin() + (y - m_game->m_rectBoardTop) * g;
         p.drawLine(left, py, right - 1, py);
     }
 }

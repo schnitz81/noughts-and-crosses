@@ -68,7 +68,7 @@ private:
     // painting
     void drawBoardBackground(QPainter &p);
     void drawBevelBorder(QPainter &p, const QRect &viewRect);
-    void drawGrid(QPainter &p);
+    void drawGrid(QPainter &p, const QPoint &offset);
     void drawPieces(QPainter &p);
     void drawCell(QPainter &p, int x, int y, int owner, bool flashing,
                   int flashRemaining, int flashEnd);

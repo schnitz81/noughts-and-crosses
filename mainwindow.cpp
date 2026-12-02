@@ -302,7 +302,11 @@ void MainWindow::centerView()
         cy = (m_game->m_rectUsedTop + m_game->m_rectUsedBottom) / 2;
     }
     QRect cr = m_board->cellRect(cx, cy);
-    m_scroll->ensureVisible(cr.center().x(), cr.center().y(), 0, 0);
+    QPoint center = cr.center();
+    // use half the viewport as margins so the point ends up centered
+    m_scroll->ensureVisible(center.x(), center.y(),
+        m_scroll->viewport()->width() / 2,
+        m_scroll->viewport()->height() / 2);
 }
 
 void MainWindow::flashComputersLast()
