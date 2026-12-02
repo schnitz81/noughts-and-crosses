@@ -1140,6 +1140,8 @@ void Game::applyComputerMove(int x, int y)
     recordLastPieces(x, y, m_ComputersPiece, &bc);
     m_bcComputerLast = bc;
     m_bHasComputerLast = true;
+    m_ptComputerLastX = x;
+    m_ptComputerLastY = y;
 
     ValueList dummy;
     if (!findSimplyBest(0, 1, dummy) && !findSimplyBest(1, 1, dummy)) {
