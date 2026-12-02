@@ -36,7 +36,7 @@ Qt is located at `/usr/lib/qt6/` on this system.
 
 ```bash
 # Generate the Makefile with Qt 6 qmake
-/usr/lib/qt6/bin/qmake6 noughtsandcrosses.pro
+qmake6 noughtsandcrosses.pro
 
 # Build
 make -j$(nproc)
