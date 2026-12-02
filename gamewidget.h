@@ -21,6 +21,7 @@ public:
 
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
+    QSizePolicy sizePolicy() const;
 
     // Recompute geometry after the grid size changed.
     void refreshGeometry();
@@ -58,6 +59,9 @@ private:
     // flashing control
     void startFlashing();
     void stopFlashing();
+
+private:
+    QPoint boardOffset() const;
     QPoint cellFromPoint(const QPoint &pos) const;
     bool pointInBoard(int x, int y) const;
 

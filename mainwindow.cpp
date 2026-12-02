@@ -29,7 +29,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_board = new GameWidget(m_game, this);
     m_scroll = new QScrollArea(this);
     m_scroll->setWidget(m_board);
-    m_scroll->setWidgetResizable(false);
+    m_scroll->setWidgetResizable(true);
     setCentralWidget(m_scroll);
 
     setWindowTitle("Noughts and Crosses");

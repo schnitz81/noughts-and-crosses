@@ -53,6 +53,11 @@ QSize GameWidget::minimumSizeHint() const
     return sizeHint();
 }
 
+QSizePolicy GameWidget::sizePolicy() const
+{
+    return QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+}
+
 void GameWidget::refreshGeometry()
 {
     updateGeometry();
@@ -80,14 +85,30 @@ QRect GameWidget::cellRect(int x, int y) const
                  m_game->m_sGridBitmapSize, m_game->m_sGridBitmapSize);
 }
 
-QPoint GameWidget::cellFromPoint(const QPoint &pos) const
+QPoint GameWidget::boardOffset() const
 {
+    QSize cells = m_game->boardCellCount();
     int g = m_game->m_sGridSize;
     int margin = boardMargin();
-    if (pos.x() < margin || pos.y() < margin)
+    int boardW = margin * 2 + cells.width() * g;
+    int boardH = margin * 2 + cells.height() * g;
+    int offsetX = (width() - boardW) / 2;
+    int offsetY = (height() - boardH) / 2;
+    if (offsetX < 0) offsetX = 0;
+    if (offsetY < 0) offsetY = 0;
+    return QPoint(offsetX, offsetY);
+}
+
+QPoint GameWidget::cellFromPoint(const QPoint &pos) const
+{
+    QPoint off = boardOffset();
+    int g = m_game->m_sGridSize;
+    int margin = boardMargin();
+    QPoint adjusted(pos.x() - off.x(), pos.y() - off.y());
+    if (adjusted.x() < margin || adjusted.y() < margin)
         return QPoint(-1, -1);
-    int x = (pos.x() - margin) / g + m_game->m_rectBoardLeft;
-    int y = (pos.y() - margin) / g + m_game->m_rectBoardTop;
+    int x = (adjusted.x() - margin) / g + m_game->m_rectBoardLeft;
+    int y = (adjusted.y() - margin) / g + m_game->m_rectBoardTop;
     if (!pointInBoard(x, y))
         return QPoint(-1, -1);
     return QPoint(x, y);
@@ -108,8 +129,11 @@ void GameWidget::paintEvent(QPaintEvent * /*event*/)
     int margin = boardMargin();
     int boardW = m_game->boardCellCount().width() * g;
     int boardH = m_game->boardCellCount().height() * g;
-    QRect boardContent(margin, margin, boardW, boardH);
-    (void)boardContent;
+
+    // Center the board within the widget when the widget is larger than
+    // the board content (e.g. after enlarging the window).
+    QPoint off = boardOffset();
+    QRect boardContent(off.x() + margin, off.y() + margin, boardW, boardH);
 
     // Background: board colour.
     p.fillRect(rect(), QColor(m_game->m_BoardRGB[0],
@@ -117,7 +141,7 @@ void GameWidget::paintEvent(QPaintEvent * /*event*/)
                               m_game->m_BoardRGB[2]));
 
     // Bevel border around the board content (raised 3-D look, like the original).
-    QRect bevel = boardContent.adjusted(-margin, -margin, margin, margin);
+    QRect bevel(off.x(), off.y(), margin * 2 + boardW, margin * 2 + boardH);
     QColor boardCol(m_game->m_BoardRGB[0], m_game->m_BoardRGB[1], m_game->m_BoardRGB[2]);
     QColor light = boardCol.lighter(125);
     QColor dark = boardCol.darker(125);
@@ -127,6 +151,10 @@ void GameWidget::paintEvent(QPaintEvent * /*event*/)
     p.setPen(dark);
     p.drawLine(bevel.left(), bevel.bottom(), bevel.right(), bevel.bottom());
     p.drawLine(bevel.right(), bevel.top(), bevel.right(), bevel.bottom());
+    p.drawLine(bevel.right(), bevel.top(), bevel.right(), bevel.bottom());
+
+    // Shift the origin so the board is centered in the widget.
+    p.translate(off.x(), off.y());
 
     // Grid lines + cells.
     drawGrid(p);
